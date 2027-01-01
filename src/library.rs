@@ -124,13 +124,23 @@ impl Item {
     pub fn load(&self) -> Result<scene::Scene> {
         let mut s = match self.kind.as_str() {
             "temple" => scene::load(&self.file())?,
-            "scene" => scene::flat(scene::background(&self.file()).unwrap_or(scene::Layer {
-                w: 1,
-                h: 1,
-                format: glow::RGBA,
-                data: vec![0; 4],
-            }))?,
-            "layer" => scene::flat(scene::background(&self.file())?)?,
+            "scene" | "layer" => {
+                let package = self.style.original.then(|| scene::package(&self.file()).ok()).flatten();
+                let background = match &package {
+                    Some((_, pkg)) => scene::background_from(pkg),
+                    None => scene::background(&self.file()),
+                };
+                let layer = if self.kind == "layer" {
+                    background?
+                } else {
+                    background.unwrap_or(scene::Layer {
+                        w: 1, h: 1, format: glow::RGBA, data: vec![0; 4],
+                    })
+                };
+                let mut s = scene::flat(layer)?;
+                s.package = package;
+                s
+            }
             "video" => scene::flat(crate::video::Video::open(&self.file())?.first()?)?,
             _ => scene::picture(&self.file())?,
         };

@@ -5,10 +5,20 @@ use std::{
     io::{Cursor, Read},
     path::Path,
 };
+pub const TEMPLE_LAYERS: [&str; 5] = [
+    "background",
+    "background_depth",
+    "ChatGPT Image 4x upscale_depth",
+    "masks/opacity_mask_d5d44080",
+    "workshop/2478413376/particle/bird sprite sheet",
+];
+pub type Package = (Value, Vec<u8>);
 pub struct Scene {
+    pub package: Option<Package>,
     pub layers: Vec<Layer>,
     pub audio: String,
-    pub font: fontdue::Font,
+    pub font: std::sync::Arc<fontdue::Font>,
+    pub font_key: Option<String>,
     pub clock: bool,
     pub military: bool,
 }
@@ -107,8 +117,12 @@ pub fn layer(b: &[u8]) -> Result<Layer> {
 pub fn package(path: &Path) -> Result<(Value, Vec<u8>)> {
     let mut zip = zip::ZipArchive::new(std::fs::File::open(path)?)?;
     let mut read = |name: &str, max: u64| -> Result<Vec<u8>> {
-        let mut v = vec![];
-        zip.by_name(name)?.take(max + 1).read_to_end(&mut v)?;
+        let entry = zip.by_name(name)?;
+        if entry.size() > max {
+            return Err("ZIP entry too large".into());
+        }
+        let mut v = Vec::with_capacity(entry.size() as usize);
+        entry.take(max + 1).read_to_end(&mut v)?;
         if v.len() as u64 > max {
             return Err("ZIP entry too large".into());
         }
@@ -149,28 +163,27 @@ pub fn load(path: &Path) -> Result<Scene> {
             .ok_or("Missing scene layer")
     };
     let mut layers = vec![];
-    for name in [
-        "background",
-        "background_depth",
-        "ChatGPT Image 4x upscale_depth",
-        "masks/opacity_mask_d5d44080",
-        "workshop/2478413376/particle/bird sprite sheet",
-    ] {
+    for name in TEMPLE_LAYERS {
         layers.push(layer(get(&format!("materials/{name}.tex"))?)?)
     }
-    let font = fontdue::Font::from_bytes(get(asset("/font")?)?, Default::default())?;
+    let font_key = asset("/font")?;
+    let font = fontdue::Font::from_bytes(get(font_key)?, Default::default())?;
     let audio = asset("/sound/0")?.to_owned();
     let wav = get(&audio)?;
     if !wav.starts_with(b"RIFF") || word(wav, 4)? + 8 != wav.len() {
         return Err("Invalid WAV".into());
     }
     let props = &project["general"]["properties"];
+    let clock = props["clock"]["value"].as_bool().unwrap_or(true);
+    let military = props["_24hformat"]["value"].as_bool().unwrap_or(false);
     Ok(Scene {
+        package: Some((project, pkg)),
         layers,
         audio,
-        font,
-        clock: props["clock"]["value"].as_bool().unwrap_or(true),
-        military: props["_24hformat"]["value"].as_bool().unwrap_or(false),
+        font: font.into(),
+        font_key: Some(font_key.to_owned()),
+        clock,
+        military,
     })
 }
 #[test]
@@ -186,7 +199,8 @@ fn temple_archive() {
     let path = std::path::PathBuf::from(std::env::var_os("USERPROFILE").unwrap())
         .join("Downloads/3750813609_VSTHEMES-ORG.zip");
     let s = load(&path).unwrap();
-    assert_eq!(s.layers.len(), 5);
+    assert_eq!(s.layers.len(), TEMPLE_LAYERS.len());
+    assert!(s.package.is_some());
     assert_eq!((s.layers[0].w, s.layers[0].h), (4096, 2752));
     assert!(s.clock && !s.military);
     assert_eq!(sound(&path, &s.audio).unwrap().len(), 23422978);
@@ -197,7 +211,10 @@ pub fn background(path: &Path) -> Result<Layer> {
     zip.by_name("scene.pkg")?
         .take(256 << 20)
         .read_to_end(&mut pkg)?;
-    let files = unpack(&pkg)?;
+    background_from(&pkg)
+}
+pub fn background_from(pkg: &[u8]) -> Result<Layer> {
+    let files = unpack(pkg)?;
     let mut candidates: Vec<_> = files
         .into_iter()
         .filter(|(k, _)| {
@@ -235,8 +252,10 @@ pub fn flat(background: Layer) -> Result<Scene> {
     let font = fontdue::Font::from_bytes(std::fs::read(path)?, Default::default())?;
     Ok(Scene {
         layers,
+        package: None,
         audio: String::new(),
-        font,
+        font: font.into(),
+        font_key: None,
         clock: false,
         military: true,
     })

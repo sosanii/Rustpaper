@@ -1,4 +1,5 @@
 use std::io;
+use std::time::{Duration, Instant};
 use windows_sys::Win32::System::Registry::*;
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -52,6 +53,29 @@ fn setting(key: &str, change: Option<bool>) -> io::Result<bool> {
 
 pub fn update(change: Option<bool>) -> io::Result<bool> {
     setting(RUN, change)
+}
+
+// Explorer can publish the desktop and notification area at different times.
+pub fn wait_for_shell<T>(login: bool, mut attempt: impl FnMut() -> crate::Result<T>) -> crate::Result<T> {
+    let start = Instant::now();
+    loop {
+        let result = attempt();
+        if result.is_ok() || !login || start.elapsed() >= Duration::from_secs(30) {
+            return result;
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+}
+
+#[test]
+fn retry_only_at_login() {
+    let mut calls = 0;
+    let mut attempt = || {
+        calls += 1;
+        if calls < 3 { Err("shell unavailable".into()) } else { Ok(calls) }
+    };
+    assert!(wait_for_shell(false, &mut attempt).is_err());
+    assert_eq!(wait_for_shell(true, attempt).unwrap(), 3);
 }
 
 #[test]

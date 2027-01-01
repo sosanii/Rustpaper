@@ -61,7 +61,8 @@ unsafe fn run() -> Result<()> {
     let preview = flag("--preview");
     let capture = flag("--capture");
     let playing = flag("--play");
-    if flag("--login") && !root().join("active.json").exists() { return Ok(()); }
+    let login = flag("--login");
+    if login && !root().join("active.json").exists() { return Ok(()); }
     let mut lib = if playing && root().join("active.json").exists() {
         active()?
     } else {
@@ -97,7 +98,15 @@ unsafe fn run() -> Result<()> {
         return Ok(());
     }
     let mut item = lib.selected().ok_or("Сначала импортируйте обои")?.clone();
-    let mut scene = item.load()?;
+    // Decode assets while the main thread prepares the desktop and OpenGL.
+    let loading = if item.kind == "video" {
+        None // Media Foundation uses thread-local COM initialization.
+    } else {
+        let source = item.clone();
+        Some(std::thread::Builder::new().spawn(move || {
+            source.load().map_err(|e| e.to_string())
+        })?)
+    };
     let mut animation = video::Animation::open(&item)?;
     SetProcessDPIAware();
     let instance = GetModuleHandleW(null_mut());
@@ -144,7 +153,7 @@ unsafe fn run() -> Result<()> {
     let (parent, icons) = if preview || capture {
         (null_mut(), null_mut())
     } else {
-        desktop()?
+        startup::wait_for_shell(login, || desktop())?
     };
     let hwnd = if preview {
         make(0, WS_OVERLAPPEDWINDOW, parent)
@@ -163,7 +172,12 @@ unsafe fn run() -> Result<()> {
     if !icons.is_null() && SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA) == 0 {
         return Err("Layered window failed".into());
     }
-    let mut renderer = render::Renderer::new(hwnd, &mut scene, &item)?;
+    let (mut renderer, mut scene) = render::Renderer::new(hwnd, &item, || {
+        match loading {
+            Some(job) => Ok(job.join().map_err(|_| "Ошибка загрузки сцены")??),
+            None => item.load(),
+        }
+    })?;
     renderer.style = item.style.clone();
     if capture {
         let cursor = if flag("--left-edge") {
@@ -204,7 +218,7 @@ unsafe fn run() -> Result<()> {
         );
     }
     let controller = make(WS_EX_TOOLWINDOW, WS_POPUP, null_mut());
-    let _tray = add_icon(controller)?;
+    let _tray = startup::wait_for_shell(login, || add_icon(controller))?;
     if preview {
         ShowWindow(hwnd, SW_SHOW);
     } else {
@@ -269,8 +283,7 @@ unsafe fn run() -> Result<()> {
                     item.style.clock = scene.clock;
                     item.style.military = scene.military;
                     drop(renderer);
-                    scene = item.load()?;
-                    renderer = render::Renderer::new(hwnd, &mut scene, &item)?;
+                    (renderer, scene) = render::Renderer::new(hwnd, &item, || item.load())?;
                     renderer.style = item.style.clone();
                 }
             }
@@ -330,9 +343,8 @@ unsafe fn run() -> Result<()> {
                     };
                     switches += 1;
                     drop(renderer);
-                    scene = new_scene;
                     animation = new_animation;
-                    renderer = render::Renderer::new(hwnd, &mut scene, &target)?;
+                    (renderer, scene) = render::Renderer::new(hwnd, &target, || Ok(new_scene))?;
                     time = 0.;
                 }
                 if changed || item.style.volume != target.style.volume {

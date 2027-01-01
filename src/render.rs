@@ -39,7 +39,11 @@ impl Renderer {
     pub fn dynamic(&self) -> bool {
         self.graph.is_some()
     }
-    pub unsafe fn new(hwnd: HWND, scene: &mut Scene, item: &crate::library::Item) -> Result<Self> {
+    pub unsafe fn new(
+        hwnd: HWND,
+        item: &crate::library::Item,
+        load: impl FnOnce() -> Result<Scene>,
+    ) -> Result<(Self, Scene)> {
         let dc = GetDC(hwnd);
         let fmt = PIXELFORMATDESCRIPTOR {
             nSize: std::mem::size_of::<PIXELFORMATDESCRIPTOR>() as _,
@@ -89,6 +93,7 @@ impl Renderer {
         g.use_program(Some(program));
         g.bind_vertex_array(Some(g.create_vertex_array()?));
         g.pixel_store_i32(UNPACK_ALIGNMENT, 1);
+        let mut scene = load()?;
         let mut clock = None;
         let mut bound = vec![];
         for (i, key) in [
@@ -165,7 +170,17 @@ impl Renderer {
             }
         }
         let dim = (scene.layers[0].w, scene.layers[0].h);
+        // The temple shader and scene graph share the same source textures.
+        let mut textures = std::collections::HashMap::new();
+        if item.kind == "temple" && item.style.original {
+            for ((name, layer), &id) in crate::scene::TEMPLE_LAYERS.iter().zip(&scene.layers).zip(&bound) {
+                textures.insert((*name).to_owned(), crate::effects::Tex {
+                    id, w: layer.w, h: layer.h,
+                });
+            }
+        }
         scene.layers.clear();
+        let package = scene.package.take();
         let graph =
             if item.style.original && matches!(item.kind.as_str(), "temple" | "scene" | "layer") {
                 let mut props = item.style.props.clone();
@@ -173,13 +188,16 @@ impl Renderer {
                     props["clock"] = item.style.clock.into();
                     props["_24hformat"] = item.style.military.into();
                 }
-                match crate::graph::Graph::new(
+                match package.ok_or_else(|| "Не удалось прочитать пакет сцены".into())
+                    .and_then(|package| crate::graph::Graph::new(
                     &g,
-                    &item.file(),
+                    package,
+                    textures,
+                    scene.font_key.take().map(|key| (key, scene.font.clone())),
                     &props,
                     item.style.scripts,
                     item.style.quality,
-                ) {
+                )) {
                     Ok(graph) => Some(graph),
                     Err(e) => {
                         let _ = std::fs::write(
@@ -197,7 +215,7 @@ impl Renderer {
             g.bind_texture(TEXTURE_2D, Some(*key));
         }
 
-        Ok(Self {
+        Ok((Self {
             g,
             loopback: None,
             attempted: false,
@@ -215,7 +233,7 @@ impl Renderer {
             program,
             clock: clock.unwrap(),
             last: String::new(),
-        })
+        }, scene))
     }
     pub unsafe fn upload(&self, l: &crate::scene::Layer) -> Result<()> {
         if self.dim != (l.w, l.h) || l.data.len() != l.w as usize * l.h as usize * 4 {

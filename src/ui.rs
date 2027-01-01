@@ -544,11 +544,16 @@ impl eframe::App for Studio {
                         let response = frame
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
-                                poster(
-                                    ui,
-                                    texture(ctx, &mut self.textures, it),
-                                    ui.available_width(),
+                                let width = ui.available_width();
+                                let rect = Rect::from_min_size(
+                                    ui.next_widget_position(),
+                                    vec2(width, width * 9. / 16.),
                                 );
+                                if ui.is_rect_visible(rect) {
+                                    poster(ui, texture(ctx, &mut self.textures, it), width);
+                                } else {
+                                    ui.allocate_space(rect.size());
+                                }
                                 ui.label(RichText::new(&it.title).strong().color(if active {
                                     MINT
                                 } else {

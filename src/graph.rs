@@ -347,12 +347,13 @@ pub fn inspect(path: &Path) -> Result<(Value, String)> {
 impl Graph {
     pub unsafe fn new(
         g: &Context,
-        path: &Path,
+        (project, pkg): scene::Package,
+        mut textures: HashMap<String, Tex>,
+        font: Option<(String, Arc<fontdue::Font>)>,
         values: &Value,
         scripts: bool,
         quality: u32,
     ) -> Result<Self> {
-        let (project, pkg) = scene::package(path)?;
         let files = Files::new(&pkg)?;
         let doc = read(&files, "scene.json");
         let general = &doc["general"];
@@ -440,7 +441,6 @@ impl Graph {
             }
             objects.extend(templates)
         }
-        let mut textures = HashMap::new();
         let mut targets = HashMap::new();
         let white = texture(g, rgba(1, 1, vec![255; 4]))?;
         textures.insert("util/white".into(), white);
@@ -466,7 +466,7 @@ impl Graph {
             targets.insert(key.into(), texture(g, rgba(w, h, vec![]))?);
         }
         let mut nodes = vec![];
-        let mut fonts = HashMap::new();
+        let mut fonts: HashMap<_, _> = font.into_iter().collect();
         for (index, o) in objects.iter().enumerate() {
             let mut text = None;
             let mut blend = String::new();

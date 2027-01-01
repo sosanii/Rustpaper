@@ -1,0 +1,10 @@
+{
+ "type":"scene","preview":"preview.png","file":"scene.json","title":"Полярная ночь","version":3,
+ "general":{"properties":{
+ "glow":{"type":"slider","text":"Сияние","min":0,"max":2,"value":1,"order":0},
+ "hue":{"type":"color","text":"Цвет неба","value":"0.08 0.96 0.74","order":1},
+ "label":{"type":"textinput","text":"Подпись","value":"Полярная ночь","order":2},
+ "visible":{"type":"bool","text":"Показывать подпись","value":true,"order":3}
+ }}
+}
+

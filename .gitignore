@@ -1,0 +1,9 @@
+/target/
+*.exe
+*.log
+/*.png
+/*.txt
+/*.zip
+/render-checks/
+/dist/
+*.pdb

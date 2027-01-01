@@ -1,0 +1,7 @@
+{
+  "passes": [
+    {
+      "material": "materials/sky.json"
+    }
+  ]
+}

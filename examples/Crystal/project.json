@@ -1,0 +1,1 @@
+{"type":"scene","file":"scene.json","version":3,"title":"Кристалл · 3D","preview":"preview.png","general":{"properties":{"hue":{"type":"color","text":"Цвет кристалла","value":"0.38 0.96 1"},"spin":{"type":"slider","min":0,"max":2,"value":0.45,"text":"Вращение"},"sparks":{"type":"bool","value":true,"text":"Звёзды"}}}}

@@ -1,0 +1,18 @@
+{
+  "type": "scene",
+  "file": "scene.json",
+  "version": 3,
+  "title": "Полёт · MDL",
+  "general": {
+    "properties": {
+      "speed": {
+        "type": "slider",
+        "min": 0,
+        "max": 3,
+        "value": 1,
+        "text": "Скорость крыльев"
+      }
+    }
+  },
+  "preview": "preview.png"
+}

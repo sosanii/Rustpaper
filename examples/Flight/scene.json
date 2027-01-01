@@ -1,0 +1,49 @@
+{
+  "general": {
+    "orthogonalprojection": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "objects": [
+    {
+      "image": "models/solidlayer.json",
+      "origin": "640 360 0",
+      "size": "1280 720",
+      "effects": [
+        {
+          "name": "Sky",
+          "file": "sky.json",
+          "passes": [
+            {
+              "constantshadervalues": {
+                "phase": {
+                  "value": 0,
+                  "script": "export function update(){return 0.5+0.5*Math.cos(engine.runtime*Math.PI)}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crane",
+      "model": "models/crane.mdl",
+      "origin": {
+        "value": "640 360 0",
+        "script": "let wings; export function init(){wings=thisLayer.getAnimationLayer(\"Flight\"); wings.rate=engine.userProperties.speed;} export function cursorClick(){if(wings.isPlaying())wings.pause();else wings.play()} export function update(value){value.y=350+18*Math.cos(Math.PI*engine.runtime);return value}"
+      },
+      "angles": "0.2 -0.22 0.09",
+      "size": "840 840",
+      "animationlayers": [
+        {
+          "id": 1,
+          "blend": 1,
+          "rate": 1,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}

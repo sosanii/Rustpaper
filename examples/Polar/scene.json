@@ -1,0 +1,4 @@
+{"general":{"orthogonalprojection":{"width":1280,"height":720}},"objects":[
+ {"name":"Sky","id":1,"image":"models/util/solidlayer.json","size":"1280 720","origin":"640 360 0","effects":[{"file":"effects/night.json","passes":[{"constantshadervalues":{"light":{"user":"glow","value":1},"hue":{"user":"hue","value":"0.08 0.96 0.74"}}}]}]},
+ {"name":"Title","id":2,"pointsize":34,"origin":{"value":"640 516 0","script":"export function update(value){ return new Vec3(640, 516 + 10*Math.sin(engine.runtime), 0); }"},"visible":{"user":"visible","value":true},"text":{"value":"Полярная ночь","script":"export function update(value){ return engine.userProperties.label; }"}}
+]}

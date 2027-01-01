@@ -1,10 +1,10 @@
-# Wallpaper RS
+# Rustpaper
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-1679cf)](https://github.com/sosanii/Wallpaper-RS/releases/latest) ![Rust](https://img.shields.io/badge/Rust-2021-c65c37) ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-298878) [![MIT](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-1679cf)](https://github.com/sosanii/Rustpaper/releases/latest) ![Rust](https://img.shields.io/badge/Rust-2021-c65c37) ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-298878) [![MIT](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
 
 Живые обои для Windows с открытым исходным кодом. Движок написан на **Rust** и оптимизирован для фоновой работы. Можно ограничить частоту кадров от 15 до 120 FPS, включить паузу в полноэкранных играх и при питании от батареи.
 
-[**Скачать для Windows x64**](https://github.com/sosanii/Wallpaper-RS/releases/latest) · [Сообщить об ошибке](https://github.com/sosanii/Wallpaper-RS/issues)
+[**Скачать для Windows x64**](https://github.com/sosanii/Rustpaper/releases/latest) · [Сообщить об ошибке](https://github.com/sosanii/Rustpaper/issues)
 
 | Flight | Prism | Polar |
 | :---: | :---: | :---: |
@@ -15,7 +15,7 @@
 > [!IMPORTANT]
 > Для установки обоев из Мастерской пока нужен **ZIP-архив проекта**. Прямая установка из Steam Workshop не поддерживается. Поиск и просмотр обложек в приложении доступны отдельно.
 
-1. Распакуйте архив программы в постоянную папку и запустите **Wallpaper.exe**.
+1. Распакуйте архив программы в постоянную папку и запустите **Rustpaper.exe**.
 2. Перетащите **Flight.zip** из комплекта в окно или выберите **+ Импорт**. Сам архив обоев распаковывать не нужно.
 3. Выберите сцену и нажмите **Применить**. Для смены обоев по расписанию добавьте несколько сцен в плейлист.
 
@@ -50,7 +50,7 @@
 
 В SceneScript доступны getAnimationLayer, createAnimationLayer, playSingleAnimation, destroyAnimationLayer, play, pause, stop, setFrame, getFrame, animationEvent, getEffect и getMaterial. Вложенные скрипты поддерживаются для видимости эффекта и числовых либо векторных параметров материала. Справка по [управлению анимацией](https://docs.wallpaperengine.io/en/scene/scenescript/reference/class/IAnimationLayer.html), [материалам](https://docs.wallpaperengine.io/en/scene/scenescript/reference/class/IMaterial.html) и [событиям](https://docs.wallpaperengine.io/en/scene/scenescript/reference/event/animationEvent.html). Структуры бинарных данных сверены с [заметками о MDLV](https://github.com/manndevani/LiveWallpaper/blob/main/docs/FINDINGS.md) и [описанием чтения MDLS и MDLA](https://github.com/CaptSilver/wallpaper-scene-renderer/blob/main/src/WPMdlParser.cpp).
 
-Сборка с тестами выполняется командой `./build.ps1 -Tests`. Для проверки на видеокарте запустите `./test-render.ps1 -Exe Wallpaper.exe`. Параметр `-Temple` принимает абсолютный путь к ZIP с храмом. Параметр `-ClockProject` принимает путь к папке [Playstation 2 Clock](https://github.com/BlacRyu/PS2-Menu-Wallpaper-Engine/tree/3a7f3be4b5f435c59c56e703f05552c9f39b96ed). Для сцен с накоплением состояния используйте `--capture --time=8 --steps=165`. Проверка создаёт отдельную библиотеку и кадры во временной папке. Тестовые модели созданы для проекта и не подтверждают поддержку всех файлов из Workshop.
+Сборка с тестами выполняется командой `./build.ps1 -Tests`. Для проверки на видеокарте запустите `./test-render.ps1 -Exe Rustpaper.exe`. Параметр `-Temple` принимает абсолютный путь к ZIP с храмом. Параметр `-ClockProject` принимает путь к папке [Playstation 2 Clock](https://github.com/BlacRyu/PS2-Menu-Wallpaper-Engine/tree/3a7f3be4b5f435c59c56e703f05552c9f39b96ed). Для сцен с накоплением состояния используйте `--capture --time=8 --steps=165`. Проверка создаёт отдельную библиотеку и кадры во временной папке. Тестовые модели созданы для проекта и не подтверждают поддержку всех файлов из Workshop.
 
 ## Мониторы и движение мыши
 
@@ -107,7 +107,7 @@ SceneScript выполняется в Boa на Rust. Поддержаны init, 
 
 ## Файлы и обмен
 
-«Экспорт ZIP» создаёт переносимый проект Wallpaper с project.json, настройками wallpaper.json, медиафайлом или scene.pkg и доступной миниатюрой. Его можно импортировать на другом компьютере с Wallpaper. Исходный ZIP не копируется целиком. Сторонние вложения, кэш шейдеров и настройки плейлиста не переносятся. Обратная совместимость с редактором Wallpaper Engine не проверена.
+«Экспорт ZIP» создаёт переносимый проект Rustpaper с project.json, настройками wallpaper.json, медиафайлом или scene.pkg и доступной миниатюрой. Его можно импортировать на другом компьютере с Wallpaper. Исходный ZIP не копируется целиком. Сторонние вложения, кэш шейдеров и настройки плейлиста не переносятся. Обратная совместимость с редактором Wallpaper Engine не проверена.
 
 Данные находятся в `%LOCALAPPDATA%\Wallpaper`. Файл library.json хранит коллекцию, active.json хранит последние применённые параметры. В папке library находятся копии медиа. «Убрать из списка» сохраняет файлы на диске. Для резервной копии закройте оба окна и проигрыватель, затем скопируйте всю папку Wallpaper.
 
@@ -124,14 +124,14 @@ SceneScript выполняется в Boa на Rust. Поддержаны init, 
 
 ## Команды и сборка
 
-- `Wallpaper.exe --play` запускает последнюю применённую конфигурацию. При отсутствии active.json берётся библиотека.
+- `Rustpaper.exe --play` запускает последнюю применённую конфигурацию. При отсутствии active.json берётся библиотека.
 - `--pause`, `--resume`, `--toggle`, `--next`, `--previous`, `--mute`, `--stop` управляют работающим проигрывателем.
 - `--preview` открывает выбранные обои в окне. `--capture` записывает Wallpaper-preview.png в текущую папку. `--test-desktop` запускает четырёхсекундную проверку без звука и пишет desktop-test.log.
 - Для сборки в этой рабочей среде используйте `.\build.ps1`. Ключ `-Tests` включает проверки с исходным архивом из Загрузок. Для локального GNU Rust используется rust-lld и LLVM dlltool из WallpaperBuild. Для Rust MSVC нужна обычная среда сборки Windows C++. Исходники находятся в src. Графический API — OpenGL 3.3 с S3TC.
 
 ## Документация Wallpaper Engine
 
-При разработке использованы описания [свойств проектов](https://docs.wallpaperengine.io/en/scene/userproperties/overview.html), [управления проигрывателем](https://help.wallpaperengine.io/en/functionality/cli.html) и [правил для приложений](https://help.wallpaperengine.io/en/functionality/applicationrules.html). Команды и форматы настроек Wallpaper собственные.
+При разработке использованы описания [свойств проектов](https://docs.wallpaperengine.io/en/scene/userproperties/overview.html), [управления проигрывателем](https://help.wallpaperengine.io/en/functionality/cli.html) и [правил для приложений](https://help.wallpaperengine.io/en/functionality/applicationrules.html). Команды и форматы настроек Rustpaper собственные.
 
 Справка по [SceneScript](https://docs.wallpaperengine.io/en/scene/scenescript/reference/class/IEngine.html), [свойствам скриптов](https://docs.wallpaperengine.io/en/scene/scenescript/tutorial/scriptproperties.html) и [шейдерам](https://docs.wallpaperengine.io/en/scene/shader/tutorials/desaturation.html).
 

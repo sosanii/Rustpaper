@@ -1,6 +1,6 @@
 [package]
-name="Wallpaper"
-version="0.5.1"
+name="Rustpaper"
+version="0.5.2"
 edition="2021"
 [dependencies]
 rustfft={version="6",default-features=false}

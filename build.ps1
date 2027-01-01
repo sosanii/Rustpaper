@@ -1,4 +1,4 @@
-param([switch]$Tests,[string]$OutputName="Wallpaper.exe")
+param([switch]$Tests,[string]$OutputName="Rustpaper.exe")
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 & "$PSScriptRoot/webview-build.ps1"
@@ -32,7 +32,7 @@ if ((rustc -vV) -match "host: x86_64-pc-windows-gnu") {
 }
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
-Copy-Item -LiteralPath "$target\release\Wallpaper.exe" -Destination (Join-Path $PSScriptRoot $OutputName)
+Copy-Item -LiteralPath "$target\release\Rustpaper.exe" -Destination (Join-Path $PSScriptRoot $OutputName)
 
 
 

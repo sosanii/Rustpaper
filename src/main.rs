@@ -123,11 +123,11 @@ unsafe fn run() -> Result<()> {
             ex,
             cls.as_ptr(),
             wide(if preview {
-                "Wallpaper Preview"
+                "Rustpaper Preview"
             } else if test {
-                "Wallpaper Test"
+                "Rustpaper Test"
             } else {
-                "Wallpaper Player"
+                "Rustpaper Player"
             })
             .as_ptr(),
             style,
@@ -321,7 +321,7 @@ unsafe fn run() -> Result<()> {
                             MessageBoxW(
                                 controller,
                                 wide(&e.to_string()).as_ptr(),
-                                wide("Wallpaper").as_ptr(),
+                                wide("Rustpaper").as_ptr(),
                                 MB_ICONERROR,
                             );
                             lib.playlist = false;
@@ -536,7 +536,7 @@ fn main() {
                 MessageBoxW(
                     null_mut(),
                     wide(&format!("{e}")).as_ptr(),
-                    wide("Wallpaper").as_ptr(),
+                    wide("Rustpaper").as_ptr(),
                     MB_ICONERROR,
                 );
             }

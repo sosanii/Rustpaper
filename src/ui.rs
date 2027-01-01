@@ -364,8 +364,8 @@ impl Studio {
                     if action(ui, "Экспорт ZIP") {
                         if let Some(path) = rfd::FileDialog::new()
                             .set_title("Экспорт проекта Wallpaper")
-                            .set_file_name("Wallpaper.zip")
-                            .add_filter("Wallpaper", &["zip"])
+                            .set_file_name("Rustpaper.zip")
+                            .add_filter("Rustpaper", &["zip"])
                             .save_file()
                         {
                             self.status = export(it, &path)
@@ -422,7 +422,7 @@ impl eframe::App for Studio {
             .frame(Frame::new().fill(PANEL).inner_margin(14))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Wallpaper").size(23.).strong().color(MINT));
+                    ui.label(RichText::new("Rustpaper").size(23.).strong().color(MINT));
                     ui.add_space(20.);
                     ui.selectable_value(&mut self.tab, 0, "Библиотека");
                     ui.selectable_value(&mut self.tab, 2, "Мастерская");
@@ -619,7 +619,7 @@ pub fn run(lib: Library, smoke: bool) -> Result<()> {
         ..Default::default()
     };
     eframe::run_native(
-        "Wallpaper  •  Библиотека",
+        "Rustpaper  •  Библиотека",
         options,
         Box::new(move |cc| {
             cc.egui_ctx.set_theme(Theme::Dark);

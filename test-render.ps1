@@ -1,4 +1,4 @@
-param([string]$Exe="Wallpaper.exe",[string]$Temple="",[string]$ClockProject="")
+param([string]$Exe="Rustpaper.exe",[string]$Temple="",[string]$ClockProject="")
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $binary = (Resolve-Path (Join-Path $PSScriptRoot $Exe)).Path

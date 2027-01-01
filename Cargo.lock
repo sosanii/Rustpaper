@@ -3,8 +3,8 @@
 version = 4
 
 [[package]]
-name = "Wallpaper"
-version = "0.5.1"
+name = "Rustpaper"
+version = "0.5.2"
 dependencies = [
  "boa_engine",
  "eframe",

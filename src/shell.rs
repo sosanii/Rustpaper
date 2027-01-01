@@ -43,7 +43,7 @@ unsafe fn add_icon(hwnd: HWND) -> Result<Icon> {
         hIcon: LoadIconW(null_mut(), IDI_APPLICATION),
         ..zeroed()
     };
-    let tip = wide("Wallpaper");
+    let tip = wide("Rustpaper");
     n.szTip[..tip.len()].copy_from_slice(&tip);
     if Shell_NotifyIconW(NIM_ADD, &n) == 0 {
         return Err("Не удалось создать значок в трее".into());
@@ -72,7 +72,7 @@ unsafe fn menu(hwnd: HWND, opt: &mut Options, s: &mut scene::Scene) -> bool {
         (15, "15 FPS", opt.fps == 15),
         (30, "30 FPS", opt.fps == 30),
         (60, "60 FPS", opt.fps == 60),
-        (7, "Закрыть Wallpaper", false),
+        (7, "Закрыть Rustpaper", false),
     ] {
         if id == 15 || id == 7 {
             AppendMenuW(popup, MF_SEPARATOR, 0, null_mut());
@@ -197,7 +197,7 @@ fn signal(id: u32) -> bool {
     unsafe {
         let other = FindWindowW(
             wide("WallpaperRustTemple").as_ptr(),
-            wide("Wallpaper Player").as_ptr(),
+            wide("Rustpaper Player").as_ptr(),
         );
         !other.is_null() && PostMessageW(other, TRAY + id, 0, 0) != 0
     }
@@ -315,7 +315,7 @@ fn refresh_preview() -> bool {
     unsafe {
         let other = FindWindowW(
             wide("WallpaperRustTemple").as_ptr(),
-            wide("Wallpaper Preview").as_ptr(),
+            wide("Rustpaper Preview").as_ptr(),
         );
         if other.is_null() {
             return false;

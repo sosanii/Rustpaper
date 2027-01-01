@@ -76,7 +76,7 @@ class WorkshopView : Form {
         Environment.ExitCode=1;
         if(args.Length!=4||!Regex.IsMatch(args[0],"^[0-9]{7,20}$")||!Allowed(args[1]))return;
         Application.EnableVisualStyles();
-        var f=new WorkshopView{id=args[0],initial=args[1],destination=args[2],interactive=args[3]=="show",Width=1080,Height=760,Text="Wallpaper · "+args[0]};
+        var f=new WorkshopView{id=args[0],initial=args[1],destination=args[2],interactive=args[3]=="show",Width=1080,Height=760,Text="Rustpaper · "+args[0]};
         f.status.Text="Поиск по Steam ID "+f.id+" · После загрузки ZIP программа сверит ID и применит обои.";
         f.web.Dock=DockStyle.Fill;f.Controls.Add(f.web);f.Controls.Add(f.status);
         if(!f.interactive){f.Opacity=0;f.ShowInTaskbar=false;f.WindowState=FormWindowState.Minimized;}

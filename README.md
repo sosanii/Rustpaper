@@ -1,10 +1,10 @@
 # Rustpaper
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-1679cf)](https://github.com/sosanii/Rustpaper/releases/latest) ![Rust](https://img.shields.io/badge/Rust-2021-c65c37) ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-298878) [![MIT](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-1679cf)](https://github.com/sosanii/Rustpaper/releases/latest/download/Rustpaper.exe) ![Rust](https://img.shields.io/badge/Rust-2021-c65c37) ![OpenGL](https://img.shields.io/badge/OpenGL-3.3-298878) [![MIT](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
 
 Живые обои для Windows с открытым исходным кодом. Движок написан на **Rust** и оптимизирован для фоновой работы. Можно ограничить частоту кадров от 15 до 120 FPS, включить паузу в полноэкранных играх и при питании от батареи.
 
-[**Скачать для Windows x64**](https://github.com/sosanii/Rustpaper/releases/latest) · [Сообщить об ошибке](https://github.com/sosanii/Rustpaper/issues)
+[**Скачать для Windows x64**](https://github.com/sosanii/Rustpaper/releases/latest/download/Rustpaper.exe) · [Сообщить об ошибке](https://github.com/sosanii/Rustpaper/issues)
 
 | Flight | Prism | Polar |
 | :---: | :---: | :---: |
@@ -15,8 +15,8 @@
 > [!IMPORTANT]
 > Для установки обоев из Мастерской пока нужен **ZIP-архив проекта**. Прямая установка из Steam Workshop не поддерживается. Поиск и просмотр обложек в приложении доступны отдельно.
 
-1. Распакуйте архив программы в постоянную папку и запустите **Rustpaper.exe**.
-2. Перетащите **Flight.zip** из комплекта в окно или выберите **+ Импорт**. Сам архив обоев распаковывать не нужно.
+1. Скачайте [Rustpaper.exe](https://github.com/sosanii/Rustpaper/releases/latest/download/Rustpaper.exe) в постоянную папку и запустите его.
+2. Перетащите ZIP-архив обоев в окно или выберите **+ Импорт**. Сам архив обоев распаковывать не нужно.
 3. Выберите сцену и нажмите **Применить**. Для смены обоев по расписанию добавьте несколько сцен в плейлист.
 
 ## Автозапуск
@@ -36,7 +36,7 @@
 <details>
 <summary>Форматы, настройки, ограничения и техническая документация</summary>
 
-## Модели и анимация в 0.5
+## Модели и анимация
 
 Через «Папка проекта» откройте `examples/Flight`. Крылья двигаются за счёт скелета MDLS и ключей MDLA из файла MDL. Клик по слою ставит взмахи на паузу, если включена реакция на мышь. Скрипт управляет подсветкой неба через параметр материала. В `examples/Prism` используется перспективная камера и собственная пара вершинного и фрагментного шейдеров.
 
